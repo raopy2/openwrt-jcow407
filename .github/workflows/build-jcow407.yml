@@ -72,6 +72,9 @@ jobs:
       - name: Build firmware
         run: |
           echo "Building with $(nproc) jobs"
+          for f in target/linux/airoha/config-* target/linux/airoha/en7528/config-*; do
+          [ -f "$f" ] && echo "# CONFIG_XPON_DIAG is not set" >> "$f" 
+          done
           make -j"$(nproc)" || make -j1 V=s
 
       - name: List artifacts
