@@ -65,7 +65,18 @@ jobs:
           grep -q '^CONFIG_KERNEL_GIT_CLONE_URI=' .config
           grep -q '^CONFIG_PACKAGE_luci=y$' .config || \
             echo "::warning::LuCI is not selected; check the feed install step"
-
+      -  name:  Cache OpenWrt build
+         uses: actions/cache@v4
+         with:
+           path: |
+             dl
+             staging_dir/host
+             staging_dir/toolchain-*
+           key: openwrt-jcow407-cache-v1
+           restore-keys: |
+             openwrt-jcow407-
+           save-always: true
+       
       - name: Download sources
         run: make download -j"$(nproc)" || true
 
@@ -75,6 +86,7 @@ jobs:
           for f in target/linux/airoha/config-* target/linux/airoha/en7528/config-*; do
           [ -f "$f" ] && echo "# CONFIG_XPON_DIAG is not set" >> "$f" 
           done
+          echo "r28000-0000000" > version
           make -j"$(nproc)" || make -j1 V=s
 
       - name: List artifacts
